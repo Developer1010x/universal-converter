@@ -5,7 +5,7 @@
 A file-conversion library whose converters are a **graph**, not a lookup table.
 198 format pairs are implemented directly; another 234 are reached by chaining
 converters automatically, so `csv → pdf` works even though nothing implements
-it, the registry routes it through `html`.
+it: the registry routes it through `html`.
 
 ```console
 $ universal-convert cities.csv -t pdf
@@ -20,14 +20,21 @@ works in *your* environment.
 
 ## Install
 
+This README describes version 1.1.0. PyPI still has the older 1.0.0, so install from GitHub:
+
 ```bash
-pip install universal-converter          # core: 65 pairs, zero dependencies
-pip install "universal-converter[all]"   # 126 pairs, everything except torch
-                                         # + 72 more once ffmpeg is on PATH
+# core: 65 pairs, no dependencies
+pip install "git+https://github.com/Developer1010x/universal-converter"
+
+# everything except torch: 124 pairs, plus 72 more once ffmpeg is on PATH
+pip install "universal-converter[all] @ git+https://github.com/Developer1010x/universal-converter"
 ```
 
+The `pip install universal-converter[...]` hints below and in `--doctor` need the same
+`@ git+...` address until 1.1.0 is published.
+
 The core has **no dependencies**. Extras are per-capability, and each one is
-imported by code in `src/`, nothing is declared that is not used:
+imported by code in `src/`; nothing is declared that is not used:
 
 | extra | packages | unlocks |
 |---|---|---|
@@ -111,7 +118,7 @@ can_convert('json', 'csv')                        # -> True  (direct only)
 plan_route('csv', 'pdf')                          # -> [csv->html, html->pdf]
 ```
 
-Concrete converters are importable and lazy, importing one does not import the
+Concrete converters are importable and lazy; importing one does not import the
 others, or their dependencies:
 
 ```python
@@ -169,9 +176,9 @@ Run `universal-convert --list` for the authoritative map. Summary:
 | `CloudConverter` | 14 | tf, tfvars, json, yaml, toml, env | PyYAML, tomli-w |
 | `DocumentConverter` | 12 | pdf, docx, txt, md, html | pypdf, reportlab, python-docx |
 | `DatabaseConverter` | 12 | sqlite, db, sql, xlsx | openpyxl for xlsx |
-| `BioinformaticsConverter` | 11 | fasta, fastq, genbank, bed, vcf |, |
-| `GISConverter` | 9 | geojson, kml, gpx, csv |, |
-| `NetworkConverter` | 7 | html, md, txt, url |, |
+| `BioinformaticsConverter` | 11 | fasta, fastq, genbank, bed, vcf | — |
+| `GISConverter` | 9 | geojson, kml, gpx, csv | — |
+| `NetworkConverter` | 7 | html, md, txt, url | — |
 | `AIConverter` | 2 | pt/pth → onnx | torch, onnx |
 
 ### What this does not do
@@ -199,7 +206,7 @@ out:
    the pair through the registry; no converter class is hardcoded anywhere.
 2. **Lazy everything.** Optional imports live inside methods, so the core works
    without them and `--list` never silently shrinks because a module failed to
-   import, `--doctor` reports the failure instead.
+   import; `--doctor` reports the failure instead.
 3. **Advertise only what runs.** A test walks every pair in the registry and
    fails if any converter answers "unsupported".
 4. **Actionable errors.** Every dependency message names an extra that exists.
@@ -222,7 +229,12 @@ is absent.
 
 Python 3.9+. Core has no dependencies.
 
-## License
+## Documentation
+
+- [Requirements](docs/REQUIREMENTS.md)
+- [Design](docs/DESIGN.md)
+
+## Licence
 
 MIT
 
